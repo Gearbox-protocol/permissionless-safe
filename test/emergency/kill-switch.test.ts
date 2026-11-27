@@ -6,11 +6,7 @@ import {
   getEmergencyTx,
 } from "@/core/emergency-actions";
 import { getLossPolicyState } from "@/utils/state";
-import {
-  allowKillSwitchProxyOnFork,
-  ForkClient,
-  impersonateAndSendTx,
-} from "@/utils/test/kill-switch";
+import { ForkClient, impersonateAndSendTx } from "@/utils/test/kill-switch";
 import {
   iCreditConfiguratorV310Abi,
   iCreditFacadeV310Abi,
@@ -236,7 +232,6 @@ describe("Emergency actions through kill switch proxy", () => {
       caller = emergencyAdmin.address;
       owner = KILL_SWITCH_OWNER;
 
-      await allowKillSwitchProxyOnFork({ client, walletClient });
       const curatorName = await client.readContract({
         address: mc.address,
         abi: iMarketConfiguratorV310Abi,
