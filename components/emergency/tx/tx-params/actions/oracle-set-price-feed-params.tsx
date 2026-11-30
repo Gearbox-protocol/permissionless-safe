@@ -1,11 +1,7 @@
 import { SetPriceFeedAction } from "@/core/emergency-actions";
 import { useGetPriceFeedsInfo } from "@/hooks";
 import { safeSymbol } from "@/utils/format";
-import {
-  CopyButton,
-  ExternalButton,
-  Skeleton,
-} from "@gearbox-protocol/permissionless-ui";
+import { CopyButton, ExternalButton, Skeleton } from "@gearbox-protocol/ui-kit";
 import { OnchainSDK } from "@gearbox-protocol/sdk/onchain";
 import { useMemo } from "react";
 import { formatUnits, zeroAddress } from "viem";

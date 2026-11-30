@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@gearbox-protocol/permissionless-ui";
+} from "@gearbox-protocol/ui-kit";
 import { Info, Play, Wallet } from "lucide-react";
 
 export function TransactionInfoDialog({

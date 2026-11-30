@@ -2,7 +2,8 @@
 
 import { ViewTxList } from "@/components/txs/view-tx-list";
 import { SkeletonStacks } from "@/components/ui/skeleton";
-import { Container, PageLayout } from "@gearbox-protocol/permissionless-ui";
+import { Container } from "@gearbox-protocol/ui-kit";
+import { PageLayout } from "@/components/ui-kit-compat";
 import { useEffect, useState } from "react";
 
 export function TxsContent() {

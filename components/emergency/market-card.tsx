@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
   TokenIcon,
-} from "@gearbox-protocol/permissionless-ui";
+} from "@gearbox-protocol/ui-kit";
 import { MarketSuite } from "@gearbox-protocol/sdk/onchain";
 import { shortenHash } from "@gearbox-protocol/sdk/permissionless";
 import Link from "next/link";

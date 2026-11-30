@@ -11,7 +11,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@gearbox-protocol/permissionless-ui";
+} from "@gearbox-protocol/ui-kit";
 import { PriceFeed } from "@gearbox-protocol/sdk/permissionless";
 import Link from "next/link";
 import { useState } from "react";

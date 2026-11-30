@@ -1,8 +1,4 @@
-import {
-  CopyButton,
-  ExternalButton,
-  Skeleton,
-} from "@gearbox-protocol/permissionless-ui";
+import { CopyButton, ExternalButton, Skeleton } from "@gearbox-protocol/ui-kit";
 import { OnchainSDK } from "@gearbox-protocol/sdk/onchain";
 import { Address } from "viem";
 

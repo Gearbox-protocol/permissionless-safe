@@ -1,10 +1,11 @@
 export {
   BlockedRegionDialog,
-  createLegalAgreementConfig,
   LegalAgreementDialog,
   type BlockedRegionDialogProps,
-  type LegalAgreementDialogConfig,
-  type LegalAgreementDialogLinks,
   type LegalAgreementDialogProps
-} from "@gearbox-protocol/permissionless-ui";
-
+} from "@gearbox-protocol/ui-kit";
+export {
+  createLegalAgreementConfig,
+  type LegalAgreementDialogConfig,
+  type LegalAgreementDialogLinks
+} from "@/components/ui-kit-compat";

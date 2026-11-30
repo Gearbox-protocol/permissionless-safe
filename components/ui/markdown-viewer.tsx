@@ -1,6 +1,6 @@
 "use client";
 
-export { MarkdownViewer } from "@gearbox-protocol/permissionless-ui";
+export { NextMarkdownViewer as MarkdownViewer } from "@/components/ui-kit-compat";
 
 
 

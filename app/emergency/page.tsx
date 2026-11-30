@@ -1,5 +1,5 @@
 import { SkeletonStacks } from "@/components/ui/skeleton";
-import { Container } from "@gearbox-protocol/permissionless-ui";
+import { Container } from "@gearbox-protocol/ui-kit";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EmergencyContent } from "./emergency-content";

@@ -1,11 +1,7 @@
 "use client";
 
-import {
-  AppBarDropdownMenu,
-  AppBarMenuItem,
-  NavbarWithOverflow,
-  useMobileMenu,
-} from "@gearbox-protocol/permissionless-ui";
+import { AppBarDropdownMenu, AppBarMenuItem } from "@gearbox-protocol/ui-kit";
+import { NavbarWithOverflow, useMobileMenu } from "@/components/ui-kit-compat";
 import { usePathname, useRouter } from "next/navigation";
 
 const NAV_ITEMS = [

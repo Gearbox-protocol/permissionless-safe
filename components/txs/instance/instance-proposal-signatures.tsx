@@ -1,9 +1,6 @@
 import { chains } from "@/config/wagmi";
 import { useSafeParams } from "@/hooks";
-import {
-  ConfirmationItem,
-  VerticalTimeline,
-} from "@gearbox-protocol/permissionless-ui";
+import { ConfirmationItem, VerticalTimeline } from "@/components/ui-kit-compat";
 import { Address } from "viem";
 
 interface ProposalSignaturesProps {

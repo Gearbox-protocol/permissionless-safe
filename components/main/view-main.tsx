@@ -5,7 +5,7 @@ import {
   Card,
   CardContent,
   Input,
-} from "@gearbox-protocol/permissionless-ui";
+} from "@gearbox-protocol/ui-kit";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 

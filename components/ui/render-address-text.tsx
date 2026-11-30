@@ -1,7 +1,4 @@
-import {
-  CopyButton,
-  ExternalButton,
-} from "@gearbox-protocol/permissionless-ui";
+import { CopyButton, ExternalButton } from "@gearbox-protocol/ui-kit";
 import { ReactElement,useMemo } from "react";
 import { Address,isAddress } from "viem";
 

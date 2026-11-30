@@ -2,7 +2,7 @@ import { TxsContent } from "./txs-content";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { SkeletonStacks } from "@/components/ui/skeleton";
-import { Container } from "@gearbox-protocol/permissionless-ui";
+import { Container } from "@gearbox-protocol/ui-kit";
 
 export const metadata: Metadata = {
   title: "Transactions",

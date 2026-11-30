@@ -1,4 +1,4 @@
-import { preset } from "@gearbox-protocol/permissionless-ui/preset";
+import { preset } from "@gearbox-protocol/ui-kit/preset";
 import type { Config } from "tailwindcss";
 
 const config = {
@@ -6,7 +6,7 @@ const config = {
   content: [
     "./app/**/*.{ts,tsx,js,jsx,mdx}",
     "./components/**/*.{ts,tsx,js,jsx,mdx}",
-    "./node_modules/@gearbox-protocol/permissionless-ui/dist/**/*.js",
+    "./node_modules/@gearbox-protocol/ui-kit/dist/esm/**/*.js",
   ],
 } satisfies Config;
 

@@ -10,13 +10,11 @@ import {
   Skeleton,
   TableBody,
   TableCell,
-  TableCellAsset,
-  TableCellUpdatable,
-  TableEditable,
   TableHead,
   TableHeader,
   TableRow,
-} from "@gearbox-protocol/permissionless-ui";
+} from "@gearbox-protocol/ui-kit";
+import { TableCellAsset, TableCellUpdatable, TableEditable } from "@/components/ui-kit-compat";
 import { shortenHash } from "@gearbox-protocol/sdk/permissionless";
 import Link from "next/link";
 import { useMemo, useState } from "react";
