@@ -67,9 +67,11 @@ describe("Emergency pool actions", () => {
     await sdk.attach({ addressProvider: AP });
   });
 
-  beforeEach(async () => {
+  async function pickRandomMarket(
+    filter: (m: MarketSuite) => boolean = () => true
+  ) {
     const markets = sdk.marketRegister.markets.filter(
-      (m) => !m.pool.pool.isPaused && m.pool.pool.version >= 310
+      (m) => !m.pool.pool.isPaused && m.pool.pool.version >= 310 && filter(m)
     );
     expect(markets.length).toBeGreaterThan(0);
 
@@ -85,10 +87,14 @@ describe("Emergency pool actions", () => {
       functionName: "emergencyAdmin",
     });
 
-    console.group("==================================");
     console.log(`Picked random market: ${randomMarket.pool.pool.address}`);
     console.log(`Configurator: ${mc.address}`);
     console.log(`Emergency Admin: ${admin}`);
+  }
+
+  beforeEach(async () => {
+    console.group("==================================");
+    await pickRandomMarket();
   });
 
   afterEach(async () => {
@@ -127,14 +133,23 @@ describe("Emergency pool actions", () => {
   });
 
   it("sets credit manager debt limit to zero for a random market", async () => {
-    const creditManagers = randomMarket.creditManagers.filter((cm) => {
-      const limit = randomMarket.pool.pool.creditManagerDebtParams.get(
-        cm.creditManager.address
-      )?.limit;
+    const getCreditManagers = (market: MarketSuite) =>
+      market.creditManagers.filter((cm) => {
+        const limit = market.pool.pool.creditManagerDebtParams.get(
+          cm.creditManager.address
+        )?.limit;
 
-      return (limit ?? 0n) > 0n;
-    });
+        return (limit ?? 0n) > 0n;
+      });
 
+    if (getCreditManagers(randomMarket).length === 0) {
+      console.log(
+        `Market ${randomMarket.pool.pool.address} has no credit managers with non-zero debt limit, picking another one`
+      );
+      await pickRandomMarket((m) => getCreditManagers(m).length > 0);
+    }
+
+    const creditManagers = getCreditManagers(randomMarket);
     const randomCm =
       creditManagers[Math.floor(Math.random() * creditManagers.length)];
 
@@ -171,14 +186,23 @@ describe("Emergency pool actions", () => {
   });
 
   it("sets token limit to zero for a random market token", async () => {
+    const getQuotaTokens = (market: MarketSuite) =>
+      Array.from(market.pool.pqk.quotas.values()).filter(
+        (token) => token.limit > 0n
+      );
+
+    if (getQuotaTokens(randomMarket).length === 0) {
+      console.log(
+        `Market ${randomMarket.pool.pool.address} has no quoted tokens with non-zero limit, picking another one`
+      );
+      await pickRandomMarket((m) => getQuotaTokens(m).length > 0);
+    }
+
     const underlying = sdk.tokensMeta.mustGet(
       randomMarket.pool.pool.underlying
     );
 
-    const quotaTokens = Array.from(
-      randomMarket.pool.pqk.quotas.values()
-    ).filter((token) => token.limit > 0n);
-
+    const quotaTokens = getQuotaTokens(randomMarket);
     const randomToken =
       quotaTokens[Math.floor(Math.random() * quotaTokens.length)];
 

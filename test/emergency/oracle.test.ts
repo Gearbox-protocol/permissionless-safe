@@ -70,9 +70,10 @@ describe("Emergency oracle actions", () => {
     sdk = new OnchainSDK(getNetworkType(chain.id), { rpcURLs: [RPC] });
     await sdk.attach({ addressProvider: AP });
 
+    // price feed store is read from upstream rpc: on fork, its storage is fetched slot by slot and hits rpc rate limits
     const priceFeedStore = new PriceFeedStoreContract(
       Addresses.PRICE_FEED_STORE,
-      client
+      createPublicClient({ chain, transport: http(RPC) })
     );
 
     const tokenToPriceFeeds = await priceFeedStore.getTokenPriceFeedsMap();
