@@ -11,15 +11,6 @@ trustPolicyExclude:
   - "@noble/curves@1.8.0"
   - "@noble/hashes@1.7.0"
   - undici-types@6.21.0
-  # Maintainer backport of v3 after v4 moved to provenance.
-  - eslint-import-resolver-typescript@3.10.1
-  # 9.13.0 is a trusted-publisher release; 9.14.0 was published by the maintainer without provenance.
-  - pino@9.14.0
-  # 7.5.x has provenance; 6.3.1 is the 6.x backport published without it.
-  - semver@6.3.1
-  # 7.1.x is a trusted publisher. 5.4.21 is the vitebot backport: it still has
-  # provenance from the vitejs/vite tag, which pnpm ranks lower.
-  - vite@5.4.21
 
 overrides:
   # error-ex 1.3.3 was a malicious publish (September 2025 npm compromise).
@@ -52,6 +43,4 @@ allowBuilds:
   keccak: false
   secp256k1: true
   sharp: false
-  # postinstall only checks the prebuilt @unrs/resolver-binding optional dependency.
-  unrs-resolver: false
   utf-8-validate: false
