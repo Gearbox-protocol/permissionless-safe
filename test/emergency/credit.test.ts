@@ -4,7 +4,7 @@ import {
   CreditSuite,
   getNetworkType,
   OnchainSDK,
-} from "@gearbox-protocol/sdk";
+} from "@gearbox-protocol/sdk/onchain";
 import {
   iCreditConfiguratorV310Abi,
   iCreditFacadeV310Abi,
@@ -68,12 +68,15 @@ describe("Emergency credit actions", () => {
     await sdk.attach({ addressProvider: AP });
   });
 
-  beforeEach(async () => {
+  async function pickRandomCm(
+    filter: (cm: CreditSuite) => boolean = () => true
+  ) {
     const cms = sdk.marketRegister.creditManagers.filter(
       (cm) =>
         !cm.creditFacade.isPaused &&
         cm.creditFacade.maxDebtPerBlockMultiplier > 0n &&
-        cm.creditManager.version >= 310
+        cm.creditManager.version >= 310 &&
+        filter(cm)
     );
     expect(cms.length).toBeGreaterThan(0);
     randomCm = cms[Math.floor(Math.random() * cms.length)];
@@ -89,12 +92,16 @@ describe("Emergency credit actions", () => {
       functionName: "emergencyAdmin",
     });
 
-    console.group("==================================");
     console.log(
       `Picked random credit manager: ${randomCm.creditManager.address}`
     );
     console.log(`Configurator: ${mc.address}`);
     console.log(`Emergency Admin: ${admin}`);
+  }
+
+  beforeEach(async () => {
+    console.group("==================================");
+    await pickRandomCm();
   });
 
   afterEach(async () => {
@@ -163,6 +170,13 @@ describe("Emergency credit actions", () => {
   });
 
   it("forbid an adapter in a random credit manager", async () => {
+    if (randomCm.creditManager.adapters.values().length === 0) {
+      console.log(
+        `Credit manager ${randomCm.creditManager.address} has no adapters, picking another one`
+      );
+      await pickRandomCm((cm) => cm.creditManager.adapters.values().length > 0);
+    }
+
     const randomAdapter =
       randomCm.creditManager.adapters.values()[
         Math.floor(
