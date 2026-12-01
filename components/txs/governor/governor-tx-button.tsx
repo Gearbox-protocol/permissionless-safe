@@ -9,7 +9,7 @@ import {
 } from "@/hooks";
 import { formatTimeRemaining } from "@/utils/format";
 import { TimelockTxStatus } from "@/utils/tx-status";
-import { Button } from "@gearbox-protocol/permissionless-ui";
+import { Button } from "@gearbox-protocol/ui-kit";
 import { useSafeAppsSDK } from "@safe-global/safe-apps-react-sdk";
 import { useMemo, useState } from "react";
 import { Address, zeroAddress } from "viem";

@@ -6,7 +6,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@gearbox-protocol/permissionless-ui";
+} from "@gearbox-protocol/ui-kit";
 import { useState } from "react";
 import { useAccount } from "wagmi";
 import { DownloadTxButton } from "../download-tx-button";

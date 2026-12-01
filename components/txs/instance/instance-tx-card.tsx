@@ -10,7 +10,7 @@ import {
   ExpandableCard,
   ExternalButton,
   Skeleton,
-} from "@gearbox-protocol/permissionless-ui";
+} from "@gearbox-protocol/ui-kit";
 import { useMemo } from "react";
 import { Address, Hex, zeroAddress } from "viem";
 import { SimulateTxButton } from "../simulate-tx-button";

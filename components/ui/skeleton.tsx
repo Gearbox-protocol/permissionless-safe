@@ -1,4 +1,4 @@
-import { Skeleton } from "@gearbox-protocol/permissionless-ui";
+import { Skeleton } from "@gearbox-protocol/ui-kit";
 
 function SkeletonStack() {
   return (

@@ -7,10 +7,9 @@ import {
   CardContent,
   CardDescription,
   CardTitle,
-  PageLayout,
-  SearchBar,
   Skeleton,
-} from "@gearbox-protocol/permissionless-ui";
+} from "@gearbox-protocol/ui-kit";
+import { PageLayout, SearchBar } from "@/components/ui-kit-compat";
 import Link from "next/link";
 import { useState } from "react";
 import { Address } from "viem";

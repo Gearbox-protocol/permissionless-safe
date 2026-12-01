@@ -2,7 +2,7 @@
 
 import { SkeletonStacks } from "@/components/ui/skeleton";
 import { useInstanceTransactionNonces } from "@/hooks/transactions/use-instance-transactions-nonces";
-import { Container } from "@gearbox-protocol/permissionless-ui";
+import { Container } from "@gearbox-protocol/ui-kit";
 import { Address } from "viem";
 import { InstanceTxs } from "./instance-txs";
 

@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  AppLogoLink,
-  Header,
-} from "@gearbox-protocol/permissionless-ui";
+import { AppLogoLink, Header } from "@/components/ui-kit-compat";
 import { ConnectKitButton } from "connectkit";
 import { useAccount } from "wagmi";
 import { Navigation, NavigationMobile } from "./navigation";

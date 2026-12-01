@@ -4,11 +4,7 @@ import { InstanceProposalSignatures } from "@/components/txs/instance/instance-p
 import { SkeletonStacks } from "@/components/ui/skeleton";
 import { emergencyActionsMap } from "@/core/emergency-actions";
 import { useBuildEmergencySafeTx } from "@/hooks";
-import {
-  CardDescription,
-  CardTitle,
-  ExpandableCard,
-} from "@gearbox-protocol/permissionless-ui";
+import { CardDescription, CardTitle, ExpandableCard } from "@gearbox-protocol/ui-kit";
 import { useEffect, useState } from "react";
 import { RenderedParams } from "../rendered-tx-params";
 import { EmergencyTxProps } from "../types";

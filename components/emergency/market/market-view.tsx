@@ -8,13 +8,13 @@ import {
   CardTitle,
   CopyButton,
   ExternalButton,
-  PageLayout,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
   TokenIcon,
-} from "@gearbox-protocol/permissionless-ui";
+} from "@gearbox-protocol/ui-kit";
+import { PageLayout } from "@/components/ui-kit-compat";
 import { shortenHash } from "@gearbox-protocol/sdk/permissionless";
 import { CirclePause } from "lucide-react";
 import { useRouter } from "next/navigation";

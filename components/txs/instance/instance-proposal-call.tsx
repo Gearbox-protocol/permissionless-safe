@@ -1,7 +1,8 @@
 import { RenderAddressText } from "@/components/ui/render-address-text";
 import { Call } from "@/core/safe-tx";
 import { useDecodeInstanceCall, useGetInstanceCallMeta } from "@/hooks";
-import { ExpandablCall, Skeleton } from "@gearbox-protocol/permissionless-ui";
+import { Skeleton } from "@gearbox-protocol/ui-kit";
+import { ExpandablCall } from "@/components/ui-kit-compat";
 import { json_stringify } from "@gearbox-protocol/sdk/onchain";
 import { Addresses, deepJsonParse } from "@gearbox-protocol/sdk/permissionless";
 import { useCallback } from "react";

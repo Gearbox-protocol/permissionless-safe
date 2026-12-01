@@ -5,7 +5,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@gearbox-protocol/permissionless-ui";
+} from "@gearbox-protocol/ui-kit";
 import { CheckCircle, Eye, Loader2, Play, XCircle } from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
