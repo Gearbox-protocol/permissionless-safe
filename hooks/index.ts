@@ -29,6 +29,7 @@ export * from "./safe/use-safe-params";
 export * from "./transactions/use-current-transactions";
 export * from "./transactions/use-decode-governor-call";
 export * from "./transactions/use-decode-instance-call";
+export * from "./transactions/use-get-bcr-deploy-meta";
 export * from "./transactions/use-get-updatable-feeds";
 export * from "./transactions/use-ipfs-data";
 
