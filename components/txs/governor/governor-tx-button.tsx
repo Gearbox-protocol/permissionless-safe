@@ -1,5 +1,6 @@
 "use client";
 
+import { chains } from "@/config/wagmi";
 import { ParsedSignedTx } from "@/core/safe-tx";
 import {
   useIsSafeApp,
@@ -11,8 +12,9 @@ import { formatTimeRemaining } from "@/utils/format";
 import { TimelockTxStatus } from "@/utils/tx-status";
 import { Button } from "@gearbox-protocol/ui-kit";
 import { useSafeAppsSDK } from "@safe-global/safe-apps-react-sdk";
+import { ExternalLink } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Address, zeroAddress } from "viem";
+import { Address, Hex, zeroAddress } from "viem";
 import { useAccount } from "wagmi";
 import { TransactionInfoDialog } from "../transaction-info-dialog";
 
@@ -47,6 +49,36 @@ const getButtonText = (status: TimelockTxStatus, eta: number = 0) => {
     }
   }
 };
+
+function ExplorerTxLink({
+  chainId,
+  txHash,
+}: {
+  chainId: number;
+  txHash?: Hex;
+}) {
+  const explorer = chains.find(({ id }) => id === chainId)?.blockExplorers
+    ?.default?.url;
+  if (!txHash || !explorer) return null;
+
+  return (
+    <div className="mx-[-12px]" onClick={(e) => e.stopPropagation()}>
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={(e) => {
+          e.stopPropagation();
+          window.open(
+            `${explorer}${explorer.endsWith("/") ? "" : "/"}tx/${txHash}`,
+            "_blank"
+          );
+        }}
+      >
+        <ExternalLink className="h-4 w-4" />
+      </Button>
+    </div>
+  );
+}
 
 export function GovernorButtonTx({
   cid,
@@ -124,15 +156,19 @@ export function GovernorButtonTx({
     ].includes(tx.status)
   ) {
     return (
-      <span className="flex items-center text-foreground gap-1">
-        <span className="text-2xl">•</span>
-        <span className="text-foreground">{getButtonText(tx.status, tx.eta)}</span>
-      </span>
+      <>
+        <span className="flex items-center text-foreground gap-1">
+          <span className="text-2xl">•</span>
+          <span className="text-foreground">{getButtonText(tx.status, tx.eta)}</span>
+        </span>
+        <ExplorerTxLink chainId={chainId} txHash={tx.statusTxHash} />
+      </>
     );
   }
 
   return (
     <>
+      <ExplorerTxLink chainId={chainId} txHash={tx.statusTxHash} />
       {isSignButton && (
         <div className="flex items-center gap-4">
           <Button
