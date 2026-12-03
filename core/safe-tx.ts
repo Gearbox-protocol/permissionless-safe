@@ -28,6 +28,7 @@ export interface ExtendedSignedTx extends SignedTx {
 export interface ParsedSignedTx extends ExtendedSignedTx {
   queueBlock: number;
   status: TimelockTxStatus;
+  statusTxHash?: Hex;
   fetchStatus: () => Promise<unknown>;
   eta?: number;
 }
