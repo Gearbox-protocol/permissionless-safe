@@ -1,8 +1,8 @@
 "use client";
 
 import { getLossPolicyState } from "@/utils/state";
-import { Button } from "@gearbox-protocol/permissionless-ui";
-import { MarketSuite } from "@gearbox-protocol/sdk";
+import { Button } from "@gearbox-protocol/ui-kit";
+import { MarketSuite } from "@gearbox-protocol/sdk/onchain";
 import { AccessMode } from "@gearbox-protocol/sdk/permissionless";
 import Link from "next/link";
 import { useMemo } from "react";

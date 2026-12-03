@@ -9,12 +9,8 @@ import {
   useGetMarketConfiguratorInfo,
   useSDK,
 } from "@/hooks";
-import {
-  Container,
-  CopyButton,
-  ExternalButton,
-  PageLayout,
-} from "@gearbox-protocol/permissionless-ui";
+import { Container, CopyButton, ExternalButton } from "@gearbox-protocol/ui-kit";
+import { PageLayout } from "@/components/ui-kit-compat";
 import { shortenHash } from "@gearbox-protocol/sdk/permissionless";
 import { useEffect, useMemo } from "react";
 import { Address } from "viem";

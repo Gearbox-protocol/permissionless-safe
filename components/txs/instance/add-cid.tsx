@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
   Input,
-} from "@gearbox-protocol/permissionless-ui";
+} from "@gearbox-protocol/ui-kit";
 import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";

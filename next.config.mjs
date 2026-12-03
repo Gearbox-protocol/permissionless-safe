@@ -15,6 +15,12 @@ const nextConfig = {
       test: /\.txt$/,
       use: "raw-loader",
     });
+
+    // Optional peer of @gearbox-protocol/sdk, only needed for anvil `deal`, which the app never uses.
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      "viem-deal": false,
+    };
     
     // Exclude fs and path from client bundle
     if (!isServer) {

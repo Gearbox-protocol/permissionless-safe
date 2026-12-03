@@ -7,7 +7,8 @@ import {
   EmergencyActions,
   validateEmergencyAction,
 } from "@/core/emergency-actions";
-import { Container, PageLayout } from "@gearbox-protocol/permissionless-ui";
+import { Container } from "@gearbox-protocol/ui-kit";
+import { PageLayout } from "@/components/ui-kit-compat";
 import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { Address, isAddress } from "viem";

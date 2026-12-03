@@ -11,8 +11,8 @@ import {
   CopyButton,
   ExternalButton,
   formatTimestamp,
-  PageLayout,
-} from "@gearbox-protocol/permissionless-ui";
+} from "@gearbox-protocol/ui-kit";
+import { PageLayout } from "@/components/ui-kit-compat";
 import { useEffect } from "react";
 import { useAccount, useSwitchChain } from "wagmi";
 import { SkeletonStacks } from "../ui/skeleton";

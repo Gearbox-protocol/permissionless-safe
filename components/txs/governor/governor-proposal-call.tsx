@@ -1,11 +1,16 @@
+import { BcrDeployAddressRow } from "./bcr-deploy-address-row";
 import { RenderAddressText } from "@/components/ui/render-address-text";
 import { Call } from "@/core/safe-tx";
-import { useDecodeGovernorCall } from "@/hooks";
-import { ExpandablCall } from "@gearbox-protocol/permissionless-ui";
-import { json_stringify } from "@gearbox-protocol/sdk";
+import {
+  formatBcrDeployMeta,
+  useDecodeGovernorCall,
+  useGetGovernorCallMeta,
+} from "@/hooks";
+import { ExpandablCall } from "@/components/ui-kit-compat";
+import { json_stringify } from "@gearbox-protocol/sdk/onchain";
 import { deepJsonParse } from "@gearbox-protocol/sdk/permissionless";
-import { useCallback } from "react";
-import { Address } from "viem";
+import { useCallback, useMemo } from "react";
+import { Address, BaseError } from "viem";
 import { useAccount } from "wagmi";
 
 interface ProposalCallProps {
@@ -23,6 +28,51 @@ export function GovernorProposalCall({
 }: ProposalCallProps) {
   const { chain } = useAccount();
   const parsedCall = useDecodeGovernorCall(chainId, governor, call);
+  const { bcrDeployCalls, bcrDeploys, isLoadingBcrDeploys, errorBcrDeploys } =
+    useGetGovernorCallMeta(chainId, governor, call);
+  const isBatch = "txs" in parsedCall.args;
+
+  // batch deployments are shown inside their transactions, in the same order
+  const args = useMemo(() => {
+    if (!isBatch || !bcrDeployCalls.some(Boolean)) return parsedCall.args;
+
+    try {
+      const txs = deepJsonParse(parsedCall.args.txs);
+      if (!Array.isArray(txs)) return parsedCall.args;
+
+      const getExpectedAddress = (i: number) => {
+        const meta = bcrDeploys?.[i];
+        if (meta) return formatBcrDeployMeta(meta);
+        if (isLoadingBcrDeploys) return "loading...";
+        return formatBcrDeployMeta({
+          error:
+            errorBcrDeploys instanceof BaseError
+              ? errorBcrDeploys.shortMessage
+              : String(errorBcrDeploys),
+        });
+      };
+
+      return {
+        ...parsedCall.args,
+        txs: json_stringify(
+          txs.map((tx, i) =>
+            bcrDeployCalls[i]
+              ? { ...tx, expectedAddress: getExpectedAddress(i) }
+              : tx
+          )
+        ),
+      };
+    } catch {
+      return parsedCall.args;
+    }
+  }, [
+    isBatch,
+    parsedCall.args,
+    bcrDeployCalls,
+    bcrDeploys,
+    isLoadingBcrDeploys,
+    errorBcrDeploys,
+  ]);
 
   const tryPrettyPrint = useCallback(
     (value: unknown) => {
@@ -73,19 +123,28 @@ export function GovernorProposalCall({
       }
     >
       {isDecoded ? (
-        Object.entries(parsedCall.args).map(([arg, value], i) => (
-          <div
-            key={i}
-            className="grid grid-cols-[140px_auto] gap-2 items-center"
-          >
-            <div className="h-full flex items-top text-muted-foreground">
-              {arg}:{" "}
+        <>
+          {Object.entries(args).map(([arg, value], i) => (
+            <div
+              key={i}
+              className="grid grid-cols-[140px_auto] gap-2 items-center"
+            >
+              <div className="h-full flex items-top text-muted-foreground">
+                {arg}:{" "}
+              </div>
+              <div className="text-medium text-sm font-mono break-all">
+                {tryPrettyPrint(value)}
+              </div>
             </div>
-            <div className="text-medium text-sm font-mono break-all">
-              {tryPrettyPrint(value)}
-            </div>
-          </div>
-        ))
+          ))}
+          {!isBatch && (
+            <BcrDeployAddressRow
+              meta={bcrDeploys?.[0]}
+              isLoading={isLoadingBcrDeploys}
+              error={errorBcrDeploys}
+            />
+          )}
+        </>
       ) : (
         <div className="grid grid-cols-[140px_auto] gap-2 items-center">
           <div className="h-full flex items-top text-muted-foreground">

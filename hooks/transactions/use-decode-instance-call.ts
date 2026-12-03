@@ -1,12 +1,11 @@
 import { Call } from "@/core/safe-tx";
+import { getPriceFeedInfo } from "@/utils/price-feed-info";
 import {
   AddressMap,
   ChainContractsRegister,
   json_stringify,
   ParsedCall,
-  simulateWithPriceUpdates,
-} from "@gearbox-protocol/sdk";
-import { iVersionAbi } from "@gearbox-protocol/sdk/abi/iVersion";
+} from "@gearbox-protocol/sdk/onchain";
 import {
   deepJsonParse,
   InstanceManagerContract
@@ -17,7 +16,6 @@ import {
   Address,
   Chain,
   erc20Abi,
-  hexToString,
   isAddress,
   parseAbi,
   PublicClient,
@@ -233,49 +231,7 @@ export function useGetInstanceCallMeta(
     queryFn: async () => {
       if (!publicClient || !priceFeed || !sdk) return null;
 
-      const updateTxs =
-        await sdk.priceFeeds.generateExternalPriceFeedsUpdateTxs([priceFeed]);
-
-      const price = await simulateWithPriceUpdates(publicClient, {
-        priceUpdates: updateTxs.txs,
-        contracts: [
-          {
-            address: priceFeed,
-            abi: [
-              {
-                inputs: [],
-                name: "latestRoundData",
-                outputs: [
-                  { name: "roundId", type: "uint80" },
-                  { name: "answer", type: "int256" },
-                  { name: "startedAt", type: "uint256" },
-                  { name: "updatedAt", type: "uint256" },
-                  { name: "answeredInRound", type: "uint80" },
-                ],
-                stateMutability: "view",
-                type: "function",
-              },
-            ],
-            functionName: "latestRoundData",
-            args: [],
-          },
-        ],
-        gas: sdk.gasLimit,
-      });
-
-      try {
-        const type = await publicClient.readContract({
-          address: priceFeed,
-          abi: iVersionAbi,
-          functionName: "contractType",
-        });
-
-        const splittedType = hexToString(type, { size: 32 }).split("::");
-
-        return { price, type: splittedType[splittedType.length - 1] };
-      } catch {
-        return { price, type: "EXTERNAL" };
-      }
+      return await getPriceFeedInfo(publicClient, sdk, priceFeed);
     },
     enabled: !!publicClient && (!priceFeed || !!sdk),
     retry: 3,

@@ -228,6 +228,7 @@ export function useGovernanceTransactions({
             ...tx,
             status: statuses[index].data?.status ?? TimelockTxStatus.NotFound,
             queueBlock: statuses[index].data?.blockNumber ?? -1,
+            statusTxHash: statuses[index].data?.statusTxHash,
             eta,
             fetchStatus: statuses[index].refetch,
             updatableFeeds: updatableFeeds?.[index],

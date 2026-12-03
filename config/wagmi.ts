@@ -1,4 +1,4 @@
-import { chains as sdkChains } from "@gearbox-protocol/sdk";
+import { chains as sdkChains } from "@gearbox-protocol/sdk/onchain";
 import {
   ArchiveTransport,
   chunkedLogsTransport,
@@ -14,7 +14,6 @@ import {
   bsc,
   etherlink,
   hemi,
-  lisk,
   mainnet,
   optimism,
   plasma,
@@ -117,7 +116,6 @@ export const chains = [
   worldchain,
   etherlink,
   hemiWithMulticall3,
-  lisk,
   berachain,
   plasmaWithMulticall3,
   monad,
@@ -214,15 +212,6 @@ export const getChainTransport = (chain: Chain): Transport => {
     }).getTransport();
   }
 
-  if (chain.id === lisk.id) {
-    return new ArchiveTransport({
-      primaryRpcUrl: drpcUrl("lisk"),
-      archiveRpcUrl: "https://lisk.rpc.hypersync.xyz",
-      blockThreshold: 200,
-      enableLogging: true,
-    }).getTransport();
-  }
-
   if (chain.id === berachain.id) {
     return new ArchiveTransport({
       primaryRpcUrl: drpcUrl("berachain"), // "https://rpc.berachain-apis.com",
@@ -294,7 +283,6 @@ export const config = createConfig(
       [worldchain.id]: getChainTransport(worldchain),
       [etherlink.id]: getChainTransport(etherlink),
       [hemi.id]: getChainTransport(hemi),
-      [lisk.id]: getChainTransport(lisk),
       [berachain.id]: getChainTransport(berachain),
       [plasma.id]: getChainTransport(plasma),
       [optimism.id]: getChainTransport(optimism),

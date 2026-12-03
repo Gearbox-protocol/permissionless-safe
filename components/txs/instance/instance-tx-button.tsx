@@ -14,7 +14,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "@gearbox-protocol/permissionless-ui";
+} from "@gearbox-protocol/ui-kit";
 import { useSafeAppsSDK } from "@safe-global/safe-apps-react-sdk";
 import { ExternalLink } from "lucide-react";
 import { useMemo, useState } from "react";

@@ -1,11 +1,7 @@
 "use client";
 
 import { emergencyActionsMap } from "@/core/emergency-actions";
-import {
-  CardDescription,
-  CardTitle,
-  ExpandableCard,
-} from "@gearbox-protocol/permissionless-ui";
+import { CardDescription, CardTitle, ExpandableCard } from "@gearbox-protocol/ui-kit";
 import { RenderedParams } from "../rendered-tx-params";
 import { EmergencyTxProps } from "../types";
 import { EoaEmergencyTxButton } from "./eoa-emergency-tx-button";

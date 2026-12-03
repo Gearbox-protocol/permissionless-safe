@@ -6,12 +6,11 @@ import {
   CardContent,
   TableBody,
   TableCell,
-  TableCellUpdatable,
-  TableEditable,
   TableHead,
   TableHeader,
   TableRow,
-} from "@gearbox-protocol/permissionless-ui";
+} from "@gearbox-protocol/ui-kit";
+import { TableCellUpdatable, TableEditable } from "@/components/ui-kit-compat";
 import Link from "next/link";
 import { useMemo } from "react";
 import { MarketProps } from "./types";

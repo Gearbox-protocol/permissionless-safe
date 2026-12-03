@@ -1,5 +1,5 @@
 import { safeAbi } from "@/abi";
-import { BaseContract } from "@gearbox-protocol/sdk";
+import { BaseContract } from "@gearbox-protocol/sdk/onchain";
 import {
   getBlockNumberByTimestamp,
   TimeLockContract,
@@ -31,7 +31,15 @@ export async function getTxStatus(args: {
   txHash: Hash;
   eta: number;
   createdAtBlock?: number;
-}): Promise<{ status: TimelockTxStatus; blockNumber: number }> {
+}): Promise<{
+  status: TimelockTxStatus;
+  blockNumber: number;
+  /**
+   * Transaction that emitted the event status is derived from:
+   * execution for executed, cancellation for canceled, queueing for queued, ready and stale
+   */
+  statusTxHash?: Hash;
+}> {
   const { publicClient, timelock, txHash, eta, createdAtBlock = 0 } = args;
 
   const lastBlockTimestamp = await publicClient
@@ -109,21 +117,26 @@ export async function getTxStatus(args: {
 
   let status = TimelockTxStatus.NotFound;
   let blockNumber = -1;
+  let queueTxHash: Hash | undefined;
+  let finalTxHash: Hash | undefined;
 
   for (const log of parsedLogs) {
     switch (log.eventName) {
       case "ExecuteTransaction": {
         blockNumber = Number(log.blockNumber);
         status = TimelockTxStatus.Executed;
+        finalTxHash = log.transactionHash;
         break;
       }
       case "CancelTransaction": {
         blockNumber = Number(log.blockNumber);
         status = TimelockTxStatus.Canceled;
+        finalTxHash = log.transactionHash;
         break;
       }
       case "QueueTransaction": {
         blockNumber = Number(log.blockNumber);
+        queueTxHash = log.transactionHash;
         if (status === TimelockTxStatus.NotFound) {
           status = TimelockTxStatus.Queued;
         }
@@ -141,6 +154,7 @@ export async function getTxStatus(args: {
       return {
         blockNumber: -1,
         status: TimelockTxStatus.Stale,
+        statusTxHash: queueTxHash,
       };
     }
   } 
@@ -155,6 +169,11 @@ export async function getTxStatus(args: {
   return {
     blockNumber,
     status,
+    statusTxHash:
+      status === TimelockTxStatus.Executed ||
+      status === TimelockTxStatus.Canceled
+        ? finalTxHash
+        : queueTxHash,
   };
 }
 

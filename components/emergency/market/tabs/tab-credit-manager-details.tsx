@@ -11,14 +11,12 @@ import {
   Skeleton,
   TableBody,
   TableCell,
-  TableCellAsset,
-  TableCellUpdatable,
-  TableEditable,
   TableHead,
   TableHeader,
   TableRow,
-} from "@gearbox-protocol/permissionless-ui";
-import { CreditSuite } from "@gearbox-protocol/sdk";
+} from "@gearbox-protocol/ui-kit";
+import { TableCellAsset, TableCellUpdatable, TableEditable } from "@/components/ui-kit-compat";
+import { CreditSuite } from "@gearbox-protocol/sdk/onchain";
 import { shortenHash } from "@gearbox-protocol/sdk/permissionless";
 import { CirclePause } from "lucide-react";
 import Link from "next/link";

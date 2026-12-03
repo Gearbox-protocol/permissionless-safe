@@ -7,7 +7,7 @@ import {
   useSendSafeEmergencyTx,
   useSignEmergencyTx,
 } from "@/hooks";
-import { Button } from "@gearbox-protocol/permissionless-ui";
+import { Button } from "@gearbox-protocol/ui-kit";
 import { useSafeAppsSDK } from "@safe-global/safe-apps-react-sdk";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";

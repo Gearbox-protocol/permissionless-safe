@@ -41,6 +41,13 @@ export default async function setup() {
     "--silent",
     "--chain-id",
     String(1),
+    // fork state is fetched slot by slot, free rpc plans rate limit such bursts
+    "--compute-units-per-second",
+    String(100),
+    "--retries",
+    String(10),
+    "--fork-retry-backoff",
+    String(2000),
   ];
 
   anvilProc = spawn("anvil", anvilArgs, { stdio: "inherit" });

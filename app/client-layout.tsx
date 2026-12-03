@@ -1,11 +1,8 @@
 "use client";
 
 import HeaderLayout from "@/components/header";
-import {
-  GearboxFooter,
-  Layout,
-  ThemeProvider,
-} from "@gearbox-protocol/permissionless-ui";
+import { Layout, ThemeProvider } from "@gearbox-protocol/ui-kit";
+import { GearboxFooter } from "@/components/ui-kit-compat";
 import { Providers } from "./providers";
 
 export function ClientLayout({ children }: { children: React.ReactNode }) {

@@ -11,8 +11,8 @@ import {
   Container,
   CopyButton,
   ExternalButton,
-  PageLayout,
-} from "@gearbox-protocol/permissionless-ui";
+} from "@gearbox-protocol/ui-kit";
+import { PageLayout } from "@/components/ui-kit-compat";
 import { shortenHash } from "@gearbox-protocol/sdk/permissionless";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
