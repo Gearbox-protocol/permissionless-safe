@@ -1,7 +1,7 @@
+import { ConfirmationItem, VerticalTimeline } from "@/components/ui-kit-compat";
 import { chains } from "@/config/wagmi";
 import { useSafeParams } from "@/hooks";
 import { TimelockTxStatus } from "@/utils/tx-status";
-import { ConfirmationItem, VerticalTimeline } from "@/components/ui-kit-compat";
 import { Address } from "viem";
 
 interface ProposalSignaturesProps {
@@ -40,9 +40,11 @@ export function GovernorProposalSignatures({
             status === TimelockTxStatus.Expired
               ? "Skipped (ETA has passed)"
               : `Confirmations (${
-                  [TimelockTxStatus.Queued, TimelockTxStatus.Executed].includes(
-                    status
-                  )
+                  [
+                    TimelockTxStatus.Queued,
+                    TimelockTxStatus.Executed,
+                    TimelockTxStatus.Ready,
+                  ].includes(status)
                     ? threshold
                     : signers.length
                 } of ${threshold})`,
@@ -84,7 +86,7 @@ export function GovernorProposalSignatures({
         {
           type: "default",
           status: [TimelockTxStatus.Ready, TimelockTxStatus.Executed].includes(
-            status
+            status,
           )
             ? status === TimelockTxStatus.Executed || signers.length > 0
               ? "success"
@@ -97,7 +99,7 @@ export function GovernorProposalSignatures({
           type: "extention",
           status:
             [TimelockTxStatus.Ready, TimelockTxStatus.Executed].includes(
-              status
+              status,
             ) && signers.length > 0
               ? "success"
               : "not-started",
