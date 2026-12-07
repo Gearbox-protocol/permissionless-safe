@@ -1,3 +1,4 @@
+import { drpcUrl } from "@/config/wagmi";
 import { config } from "dotenv";
 import { spawn } from "node:child_process";
 import process from "node:process";
@@ -28,7 +29,7 @@ async function waitForHealthy(url: string, tries = 60): Promise<void> {
 }
 
 export default async function setup() {
-  const rpc = process.env.NEXT_PUBLIC_RPC_URL;
+  const rpc = process.env.NEXT_PUBLIC_RPC_URL || drpcUrl("ethereum");
   if (!rpc) {
     throw new Error("Set NEXT_PUBLIC_RPC_URL to a valid Ethereum RPC endpoint");
   }

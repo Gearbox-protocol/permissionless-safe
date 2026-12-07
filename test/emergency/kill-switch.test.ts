@@ -1,7 +1,8 @@
+import { drpcUrl } from "@/config/wagmi";
 import {
+  EmergencyActions,
   emergencyActionsData,
   emergencyActionsMap,
-  EmergencyActions,
   EmergencyActionsType,
   getEmergencyTx,
 } from "@/core/emergency-actions";
@@ -59,11 +60,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 dotenvConfig({ path: ".env.local" });
 
 const ANVIL_RPC = process.env.ANVIL_RPC_URL || "http://127.0.0.1:8545";
-const RPC = process.env.NEXT_PUBLIC_RPC_URL;
+const RPC = process.env.NEXT_PUBLIC_RPC_URL || drpcUrl("ethereum");
 const AP = process.env.NEXT_PUBLIC_ADDRESS_PROVIDER;
 
 const KILL_SWITCH_OWNER = getAddress(
-  "0x00000000000000000000000000000000000c0de0"
+  "0x00000000000000000000000000000000000c0de0",
 );
 const STRANGER = getAddress("0x0000000000000000000000000000000000005742");
 
@@ -73,7 +74,7 @@ const EMERGENCY_ADMIN_ACTIONS = emergencyActionsData
   .map(({ type }) => type)
   .filter((type) => !type.startsWith("MULTI_PAUSE::"))
   .sort(
-    (a, b) => Number(a.endsWith("::pause")) - Number(b.endsWith("::pause"))
+    (a, b) => Number(a.endsWith("::pause")) - Number(b.endsWith("::pause")),
   );
 
 // errors of market configurator bubble up through `proxyCall`
@@ -124,7 +125,7 @@ describe("Emergency actions through kill switch proxy", () => {
    */
   async function revertName(
     from: Address,
-    tx: RawTx
+    tx: RawTx,
   ): Promise<string | undefined> {
     const { functionName, args } = decodeFunctionData({
       abi: routingAbi,
@@ -160,12 +161,12 @@ describe("Emergency actions through kill switch proxy", () => {
 
   function getCase(
     type: EmergencyActionsType,
-    skip: () => void
+    skip: () => void,
   ): EmergencyCase {
     const c = cases[type];
     if (!c) {
       console.warn(
-        `No suitable market in configurator ${mc.address} for ${type}`
+        `No suitable market in configurator ${mc.address} for ${type}`,
       );
       skip();
     }
@@ -214,17 +215,19 @@ describe("Emergency actions through kill switch proxy", () => {
     console.group("==================================");
     console.log(`Configurator: ${mc.address}`);
     console.log(
-      `Markets: ${markets.map((m) => m.pool.pool.address).join(", ")}`
+      `Markets: ${markets.map((m) => m.pool.pool.address).join(", ")}`,
     );
 
     const emergencyAdmin = await mc.getEmergencyAdmin();
     if (emergencyAdmin.type === "killSwitch") {
       if (emergencyAdmin.isKilled) {
         throw new Error(
-          `Kill switch proxy ${emergencyAdmin.address} of ${mc.address} is already killed`
+          `Kill switch proxy ${emergencyAdmin.address} of ${mc.address} is already killed`,
         );
       }
-      console.log(`Kill switch proxy is already set: ${emergencyAdmin.address}`);
+      console.log(
+        `Kill switch proxy is already set: ${emergencyAdmin.address}`,
+      );
       proxy = new KillSwitchProxyContract(emergencyAdmin.address, client);
       caller = emergencyAdmin.caller;
       owner = emergencyAdmin.owner;
@@ -239,14 +242,19 @@ describe("Emergency actions through kill switch proxy", () => {
       });
       const deployment = await KillSwitchProxyContract.prepareDeploy(
         new BytecodeRepositoryContract(Addresses.BYTECODE_REPOSITORY, client),
-        { deployer: owner, owner, caller, salt: killSwitchProxySalt(curatorName) }
+        {
+          deployer: owner,
+          owner,
+          caller,
+          salt: killSwitchProxySalt(curatorName),
+        },
       );
       if (!deployment.isAlreadyDeployed) {
         await send(owner, deployment.tx);
       }
       await send(
         await mc.contract.read.admin(),
-        mc.setEmergencyAdmin(deployment.address)
+        mc.setEmergencyAdmin(deployment.address),
       );
       proxy = new KillSwitchProxyContract(deployment.address, client);
       console.log(`Deployed kill switch proxy: ${proxy.address}`);
@@ -265,7 +273,7 @@ describe("Emergency actions through kill switch proxy", () => {
   });
 
   async function buildCases(
-    markets: MarketSuite[]
+    markets: MarketSuite[],
   ): Promise<Partial<Record<EmergencyActionsType, EmergencyCase>>> {
     const result: Partial<Record<EmergencyActionsType, EmergencyCase>> = {};
     const log = (type: EmergencyActionsType, params: object) =>
@@ -277,21 +285,21 @@ describe("Emergency actions through kill switch proxy", () => {
         (cm) =>
           !cm.creditFacade.isPaused &&
           cm.creditFacade.maxDebtPerBlockMultiplier > 0n &&
-          cm.creditManager.version >= 310
+          cm.creditManager.version >= 310,
       );
 
     // ORACLE::setPriceFeed
     // price feed store is read from upstream rpc: on fork, its storage is fetched slot by slot and hits rpc rate limits
     const priceFeedStore = new PriceFeedStoreContract(
       Addresses.PRICE_FEED_STORE,
-      createPublicClient({ chain: client.chain, transport: http(RPC) })
+      createPublicClient({ chain: client.chain, transport: http(RPC) }),
     );
     const tokenToPriceFeeds = await priceFeedStore.getTokenPriceFeedsMap();
     const priceFeedsInfo = await priceFeedStore.getPriceFeedsInfo([
       ...new Set(
         tokenToPriceFeeds.flatMap(({ priceFeeds }) =>
-          priceFeeds.map((pf) => getAddress(pf))
-        )
+          priceFeeds.map((pf) => getAddress(pf)),
+        ),
       ),
     ]);
     const feedCandidates = shuffle(markets).flatMap((market) =>
@@ -306,10 +314,10 @@ describe("Emergency actions through kill switch proxy", () => {
             (pf) =>
               storeFeeds.some((f) => isAddressEqual(f, pf.address)) &&
               !isAddressEqual(pf.address, mainPriceFeed) &&
-              pf.contractType !== "PRICE_FEED::ZERO"
+              pf.contractType !== "PRICE_FEED::ZERO",
           )
           .map((pf) => ({ market, token, priceFeed: pf.address }));
-      })
+      }),
     );
     const feed = random(feedCandidates);
     if (feed) {
@@ -372,9 +380,9 @@ describe("Emergency actions through kill switch proxy", () => {
       const mode = random(
         (
           Object.values(AccessMode).filter(
-            (value) => typeof value === "number"
+            (value) => typeof value === "number",
           ) as AccessMode[]
-        ).filter((m) => m !== accessMode)
+        ).filter((m) => m !== accessMode),
       )!;
       log("LOSS_POLICY::setAccessMode", { pool, mode });
       result["LOSS_POLICY::setAccessMode"] = {
@@ -412,11 +420,14 @@ describe("Emergency actions through kill switch proxy", () => {
         market.pool.pqk.quotas
           .values()
           .filter(({ limit }) => limit > 0n)
-          .map(({ token }) => ({ market, token }))
-      )
+          .map(({ token }) => ({ market, token })),
+      ),
     );
     if (quota) {
-      const params = { pool: quota.market.pool.pool.address, token: quota.token };
+      const params = {
+        pool: quota.market.pool.pool.address,
+        token: quota.token,
+      };
       log("POOL::setTokenLimitToZero", params);
       result["POOL::setTokenLimitToZero"] = {
         action: { type: "POOL::setTokenLimitToZero", params },
@@ -439,11 +450,11 @@ describe("Emergency actions through kill switch proxy", () => {
           .filter(
             (cm) =>
               (market.pool.pool.creditManagerDebtParams.get(
-                cm.creditManager.address
-              )?.limit ?? 0n) > 0n
+                cm.creditManager.address,
+              )?.limit ?? 0n) > 0n,
           )
-          .map((cm) => ({ market, creditManager: cm.creditManager.address }))
-      )
+          .map((cm) => ({ market, creditManager: cm.creditManager.address })),
+      ),
     );
     if (debt) {
       const params = {
@@ -514,8 +525,8 @@ describe("Emergency actions through kill switch proxy", () => {
           .filter(
             ({ token, mask }) =>
               (forbiddenMask & mask) === 0n &&
-              !isAddressEqual(token, cm.underlying)
-          )
+              !isAddressEqual(token, cm.underlying),
+          ),
       );
       if (!collateral) continue;
 
@@ -613,9 +624,9 @@ describe("Emergency actions through kill switch proxy", () => {
         expect(isAddressEqual(tx.to, mc.address)).toBe(true);
 
         await expect(revertName(caller, tx)).resolves.toBe(
-          "CallerIsNotEmergencyAdminException"
+          "CallerIsNotEmergencyAdminException",
         );
-      }
+      },
     );
 
     it.for(EMERGENCY_ADMIN_ACTIONS)(
@@ -625,9 +636,9 @@ describe("Emergency actions through kill switch proxy", () => {
         const tx = await getEmergencyTx({ mc, action });
 
         await expect(revertName(STRANGER, tx.tx)).resolves.toBe(
-          "OnlyCallerException"
+          "OnlyCallerException",
         );
-      }
+      },
     );
   });
 
@@ -645,7 +656,7 @@ describe("Emergency actions through kill switch proxy", () => {
         }
         await send(caller, tx);
         await verify();
-      }
+      },
     );
   });
 
@@ -659,10 +670,8 @@ describe("Emergency actions through kill switch proxy", () => {
       "%s is not built",
       async (type, { skip }) => {
         const { action } = getCase(type, skip);
-        await expect(getEmergencyTx({ mc, action })).rejects.toThrow(
-          /killed/
-        );
-      }
+        await expect(getEmergencyTx({ mc, action })).rejects.toThrow(/killed/);
+      },
     );
 
     it.for(EMERGENCY_ADMIN_ACTIONS)(
@@ -672,7 +681,7 @@ describe("Emergency actions through kill switch proxy", () => {
         const tx = proxy.proxyCallTx(await getRawTx(action));
 
         await expect(revertName(caller, tx)).resolves.toBe("KilledException");
-      }
+      },
     );
 
     it.for(EMERGENCY_ADMIN_ACTIONS)(
@@ -681,9 +690,9 @@ describe("Emergency actions through kill switch proxy", () => {
         const { action } = getCase(type, skip);
 
         await expect(revertName(caller, await getRawTx(action))).resolves.toBe(
-          "CallerIsNotEmergencyAdminException"
+          "CallerIsNotEmergencyAdminException",
         );
-      }
+      },
     );
   });
 });

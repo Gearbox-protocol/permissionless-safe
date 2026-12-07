@@ -1,15 +1,16 @@
+import { drpcUrl } from "@/config/wagmi";
 import { emergencyActionsMap } from "@/core/emergency-actions";
 import { impersonateAndSendTxs } from "@/utils/test/send-txs";
-import {
-  getNetworkType,
-  MarketSuite,
-  OnchainSDK,
-} from "@gearbox-protocol/sdk/onchain";
 import {
   iPoolQuotaKeeperV310Abi,
   iPoolV310Abi,
 } from "@gearbox-protocol/sdk/abi/310/generated";
 import { detectChain } from "@gearbox-protocol/sdk/dev";
+import {
+  getNetworkType,
+  MarketSuite,
+  OnchainSDK,
+} from "@gearbox-protocol/sdk/onchain";
 import { MarketConfiguratorContract } from "@gearbox-protocol/sdk/permissionless";
 import { config as dotenvConfig } from "dotenv";
 import {
@@ -31,7 +32,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 dotenvConfig({ path: ".env.local" });
 
 const ANVIL_RPC = process.env.ANVIL_RPC_URL || "http://127.0.0.1:8545";
-const RPC = process.env.NEXT_PUBLIC_RPC_URL;
+const RPC = process.env.NEXT_PUBLIC_RPC_URL || drpcUrl("ethereum");
 const AP = process.env.NEXT_PUBLIC_ADDRESS_PROVIDER;
 
 describe("Emergency pool actions", () => {
@@ -68,17 +69,17 @@ describe("Emergency pool actions", () => {
   });
 
   async function pickRandomMarket(
-    filter: (m: MarketSuite) => boolean = () => true
+    filter: (m: MarketSuite) => boolean = () => true,
   ) {
     const markets = sdk.marketRegister.markets.filter(
-      (m) => !m.pool.pool.isPaused && m.pool.pool.version >= 310 && filter(m)
+      (m) => !m.pool.pool.isPaused && m.pool.pool.version >= 310 && filter(m),
     );
     expect(markets.length).toBeGreaterThan(0);
 
     randomMarket = markets[Math.floor(Math.random() * markets.length)];
     mc = new MarketConfiguratorContract(
       randomMarket.configurator.address,
-      client
+      client,
     );
 
     admin = await client.readContract({
@@ -136,7 +137,7 @@ describe("Emergency pool actions", () => {
     const getCreditManagers = (market: MarketSuite) =>
       market.creditManagers.filter((cm) => {
         const limit = market.pool.pool.creditManagerDebtParams.get(
-          cm.creditManager.address
+          cm.creditManager.address,
         )?.limit;
 
         return (limit ?? 0n) > 0n;
@@ -144,7 +145,7 @@ describe("Emergency pool actions", () => {
 
     if (getCreditManagers(randomMarket).length === 0) {
       console.log(
-        `Market ${randomMarket.pool.pool.address} has no credit managers with non-zero debt limit, picking another one`
+        `Market ${randomMarket.pool.pool.address} has no credit managers with non-zero debt limit, picking another one`,
       );
       await pickRandomMarket((m) => getCreditManagers(m).length > 0);
     }
@@ -188,18 +189,18 @@ describe("Emergency pool actions", () => {
   it("sets token limit to zero for a random market token", async () => {
     const getQuotaTokens = (market: MarketSuite) =>
       Array.from(market.pool.pqk.quotas.values()).filter(
-        (token) => token.limit > 0n
+        (token) => token.limit > 0n,
       );
 
     if (getQuotaTokens(randomMarket).length === 0) {
       console.log(
-        `Market ${randomMarket.pool.pool.address} has no quoted tokens with non-zero limit, picking another one`
+        `Market ${randomMarket.pool.pool.address} has no quoted tokens with non-zero limit, picking another one`,
       );
       await pickRandomMarket((m) => getQuotaTokens(m).length > 0);
     }
 
     const underlying = sdk.tokensMeta.mustGet(
-      randomMarket.pool.pool.underlying
+      randomMarket.pool.pool.underlying,
     );
 
     const quotaTokens = getQuotaTokens(randomMarket);
@@ -207,7 +208,7 @@ describe("Emergency pool actions", () => {
       quotaTokens[Math.floor(Math.random() * quotaTokens.length)];
 
     console.log(
-      `Picked random token: ${randomToken.token} [${sdk.tokensMeta.symbol(randomToken.token)}] with limit ${formatUnits(randomToken.limit, underlying.decimals)} ${underlying.symbol}`
+      `Picked random token: ${randomToken.token} [${sdk.tokensMeta.symbol(randomToken.token)}] with limit ${formatUnits(randomToken.limit, underlying.decimals)} ${underlying.symbol}`,
     );
 
     const action = await emergencyActionsMap[
