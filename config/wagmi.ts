@@ -125,7 +125,7 @@ export const chains = [
 
 export const ADDRESS_PROVIDER = process.env.NEXT_PUBLIC_ADDRESS_PROVIDER;
 
-function drpcUrl(chainName: string) {
+export function drpcUrl(chainName: string) {
   const apiKey = process.env.NEXT_PUBLIC_DRPC_API_KEY;
   if (!apiKey) {
     throw new Error("NEXT_PUBLIC_DRPC_API_KEY is not set");
@@ -187,7 +187,7 @@ export const getChainTransport = (chain: Chain): Transport => {
   }
 
   if (chain.id === mainnet.id) {
-    return http(process.env.NEXT_PUBLIC_RPC_URL || drpcUrl("ethereum"), {
+    return http(drpcUrl("ethereum") || process.env.NEXT_PUBLIC_RPC_URL, {
       retryCount: 3,
       retryDelay: 1000,
       timeout: 10000,

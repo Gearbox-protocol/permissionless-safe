@@ -28,11 +28,12 @@ import {
   Transport,
 } from "viem";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { drpcUrl } from "@/config/wagmi";
 
 dotenvConfig({ path: ".env.local" });
 
 const ANVIL_RPC = process.env.ANVIL_RPC_URL || "http://127.0.0.1:8545";
-const RPC = process.env.NEXT_PUBLIC_RPC_URL;
+const RPC = process.env.NEXT_PUBLIC_RPC_URL || drpcUrl("ethereum");
 const AP = process.env.NEXT_PUBLIC_ADDRESS_PROVIDER;
 
 describe("Emergency credit actions", () => {
@@ -69,21 +70,21 @@ describe("Emergency credit actions", () => {
   });
 
   async function pickRandomCm(
-    filter: (cm: CreditSuite) => boolean = () => true
+    filter: (cm: CreditSuite) => boolean = () => true,
   ) {
     const cms = sdk.marketRegister.creditManagers.filter(
       (cm) =>
         !cm.creditFacade.isPaused &&
         cm.creditFacade.maxDebtPerBlockMultiplier > 0n &&
         cm.creditManager.version >= 310 &&
-        filter(cm)
+        filter(cm),
     );
     expect(cms.length).toBeGreaterThan(0);
     randomCm = cms[Math.floor(Math.random() * cms.length)];
 
     mc = new MarketConfiguratorContract(
       randomCm.marketConfigurator.address,
-      client
+      client,
     );
 
     admin = await client.readContract({
@@ -93,7 +94,7 @@ describe("Emergency credit actions", () => {
     });
 
     console.log(
-      `Picked random credit manager: ${randomCm.creditManager.address}`
+      `Picked random credit manager: ${randomCm.creditManager.address}`,
     );
     console.log(`Configurator: ${mc.address}`);
     console.log(`Emergency Admin: ${admin}`);
@@ -172,7 +173,7 @@ describe("Emergency credit actions", () => {
   it("forbid an adapter in a random credit manager", async () => {
     if (randomCm.creditManager.adapters.values().length === 0) {
       console.log(
-        `Credit manager ${randomCm.creditManager.address} has no adapters, picking another one`
+        `Credit manager ${randomCm.creditManager.address} has no adapters, picking another one`,
       );
       await pickRandomCm((cm) => cm.creditManager.adapters.values().length > 0);
     }
@@ -180,12 +181,12 @@ describe("Emergency credit actions", () => {
     const randomAdapter =
       randomCm.creditManager.adapters.values()[
         Math.floor(
-          Math.random() * randomCm.creditManager.adapters.values().length
+          Math.random() * randomCm.creditManager.adapters.values().length,
         )
       ];
 
     console.log(
-      `Picked random adapter: ${randomAdapter.address} [${randomAdapter.contractType.replace("ADAPTER::", "")}] with target ${randomAdapter.targetContract}`
+      `Picked random adapter: ${randomAdapter.address} [${randomAdapter.contractType.replace("ADAPTER::", "")}] with target ${randomAdapter.targetContract}`,
     );
 
     const action = await emergencyActionsMap["CREDIT::forbidAdapter"].getRawTx({
@@ -217,7 +218,7 @@ describe("Emergency credit actions", () => {
     ).map((a) => a.toLowerCase() as Address);
 
     expect(
-      adapters.includes(randomAdapter.address.toLowerCase() as Address)
+      adapters.includes(randomAdapter.address.toLowerCase() as Address),
     ).toBe(false);
   });
 
@@ -247,14 +248,14 @@ describe("Emergency credit actions", () => {
       .filter(
         ({ address, mask }) =>
           (forbiddenMaskBefore & mask) === 0n &&
-          address.toLowerCase() !== randomCm.underlying.toLowerCase()
+          address.toLowerCase() !== randomCm.underlying.toLowerCase(),
       );
 
     const randomToken =
       collaterals[Math.floor(Math.random() * collaterals.length)];
 
     console.log(
-      `Picked random token: ${randomToken.address} [${sdk.tokensMeta.symbol(randomToken.address)}]`
+      `Picked random token: ${randomToken.address} [${sdk.tokensMeta.symbol(randomToken.address)}]`,
     );
 
     const action = await emergencyActionsMap["CREDIT::forbidToken"].getRawTx({

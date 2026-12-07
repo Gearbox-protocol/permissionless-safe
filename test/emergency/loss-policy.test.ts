@@ -1,12 +1,13 @@
+import { drpcUrl } from "@/config/wagmi";
 import { emergencyActionsMap } from "@/core/emergency-actions";
 import { getLossPolicyState } from "@/utils/state";
 import { impersonateAndSendTxs } from "@/utils/test/send-txs";
+import { detectChain } from "@gearbox-protocol/sdk/dev";
 import {
   getNetworkType,
   MarketSuite,
   OnchainSDK,
 } from "@gearbox-protocol/sdk/onchain";
-import { detectChain } from "@gearbox-protocol/sdk/dev";
 import {
   AccessMode,
   MarketConfiguratorContract,
@@ -30,7 +31,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 dotenvConfig({ path: ".env.local" });
 
 const ANVIL_RPC = process.env.ANVIL_RPC_URL || "http://127.0.0.1:8545";
-const RPC = process.env.NEXT_PUBLIC_RPC_URL;
+const RPC = process.env.NEXT_PUBLIC_RPC_URL || drpcUrl("ethereum");
 const AP = process.env.NEXT_PUBLIC_ADDRESS_PROVIDER;
 
 describe("Emergency loss policy actions", () => {
@@ -74,14 +75,14 @@ describe("Emergency loss policy actions", () => {
 
   beforeEach(async () => {
     const markets = sdk.marketRegister.markets.filter(
-      (m) => !m.pool.pool.isPaused && m.pool.pool.version >= 310
+      (m) => !m.pool.pool.isPaused && m.pool.pool.version >= 310,
     );
     expect(markets.length).toBeGreaterThan(0);
 
     randomMarket = markets[Math.floor(Math.random() * markets.length)];
     mc = new MarketConfiguratorContract(
       randomMarket.configurator.address,
-      client
+      client,
     );
 
     admin = await client.readContract({
@@ -98,7 +99,7 @@ describe("Emergency loss policy actions", () => {
     const state = getLossPolicyState(randomMarket.state.lossPolicy.baseParams);
     expect(["LOSS_POLICY::ALIASED"]).toContain(state.type);
     console.log(
-      `Loss Policy: ${state.lossPolicy} [${state.type.replace("LOSS_POLICY::", "")}]`
+      `Loss Policy: ${state.lossPolicy} [${state.type.replace("LOSS_POLICY::", "")}]`,
     );
     lossPolicy = {
       address: state.lossPolicy,
@@ -118,7 +119,7 @@ describe("Emergency loss policy actions", () => {
   it("set loss policy access mode", async () => {
     const availableModes = (
       Object.values(AccessMode).filter(
-        (value) => typeof value === "number"
+        (value) => typeof value === "number",
       ) as AccessMode[]
     ).filter((mode) => mode !== lossPolicy.accessMode);
     const randomeMode =
@@ -149,7 +150,7 @@ describe("Emergency loss policy actions", () => {
         address: lossPolicy.address,
         abi: parseAbi(["function accessMode() view returns (uint8)"]),
         functionName: "accessMode",
-      })
+      }),
     );
 
     expect(modeAfter).toBe(randomeMode);
