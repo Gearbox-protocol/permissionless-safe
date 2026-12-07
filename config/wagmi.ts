@@ -125,7 +125,7 @@ export const chains = [
 
 export const ADDRESS_PROVIDER = process.env.NEXT_PUBLIC_ADDRESS_PROVIDER;
 
-function drpcUrl(chainName: string) {
+export function drpcUrl(chainName: string) {
   const apiKey = process.env.NEXT_PUBLIC_DRPC_API_KEY;
   if (!apiKey) {
     throw new Error("NEXT_PUBLIC_DRPC_API_KEY is not set");

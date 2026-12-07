@@ -1,11 +1,12 @@
+import { drpcUrl } from "@/config/wagmi";
 import { emergencyActionsMap } from "@/core/emergency-actions";
 import { impersonateAndSendTxs } from "@/utils/test/send-txs";
+import { detectChain } from "@gearbox-protocol/sdk/dev";
 import {
   getNetworkType,
   MarketSuite,
   OnchainSDK,
 } from "@gearbox-protocol/sdk/onchain";
-import { detectChain } from "@gearbox-protocol/sdk/dev";
 import {
   Addresses,
   getPriceUpdateTx,
@@ -33,7 +34,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 dotenvConfig({ path: ".env.local" });
 
 const ANVIL_RPC = process.env.ANVIL_RPC_URL || "http://127.0.0.1:8545";
-const RPC = process.env.NEXT_PUBLIC_RPC_URL;
+const RPC = process.env.NEXT_PUBLIC_RPC_URL || drpcUrl("ethereum");
 const AP = process.env.NEXT_PUBLIC_ADDRESS_PROVIDER;
 
 describe("Emergency oracle actions", () => {
@@ -73,7 +74,7 @@ describe("Emergency oracle actions", () => {
     // price feed store is read from upstream rpc: on fork, its storage is fetched slot by slot and hits rpc rate limits
     const priceFeedStore = new PriceFeedStoreContract(
       Addresses.PRICE_FEED_STORE,
-      createPublicClient({ chain, transport: http(RPC) })
+      createPublicClient({ chain, transport: http(RPC) }),
     );
 
     const tokenToPriceFeeds = await priceFeedStore.getTokenPriceFeedsMap();
@@ -82,8 +83,8 @@ describe("Emergency oracle actions", () => {
       new Set(
         tokenToPriceFeeds
           .flatMap((token) => token.priceFeeds)
-          .map((pf) => pf.toLowerCase() as Address)
-      )
+          .map((pf) => pf.toLowerCase() as Address),
+      ),
     );
 
     const priceFeeds =
@@ -96,7 +97,7 @@ describe("Emergency oracle actions", () => {
         acc[pf.address.toLowerCase() as Address] = pf;
         return acc;
       },
-      {} as Record<Address, (typeof priceFeeds)[number]>
+      {} as Record<Address, (typeof priceFeeds)[number]>,
     );
 
     tokenFeedsMap = tokenToPriceFeeds.reduce<
@@ -112,20 +113,20 @@ describe("Emergency oracle actions", () => {
         acc[tokenAddress] = feeds as (typeof priceFeeds)[number][];
         return acc;
       },
-      {} as Record<Address, (typeof priceFeeds)[number][]>
+      {} as Record<Address, (typeof priceFeeds)[number][]>,
     );
   });
 
   beforeEach(async () => {
     const markets = sdk.marketRegister.markets.filter(
-      (m) => !m.pool.pool.isPaused && m.pool.pool.version >= 310
+      (m) => !m.pool.pool.isPaused && m.pool.pool.version >= 310,
     );
     expect(markets.length).toBeGreaterThan(0);
 
     randomMarket = markets[Math.floor(Math.random() * markets.length)];
     mc = new MarketConfiguratorContract(
       randomMarket.configurator.address,
-      client
+      client,
     );
 
     admin = await client.readContract({
@@ -162,14 +163,14 @@ describe("Emergency oracle actions", () => {
         candidates: tokenFeedsMap[asset.address].filter(
           (feed) =>
             feed.address.toLowerCase() !== asset.mainPriceFeed.toLowerCase() &&
-            feed.contractType !== "PRICE_FEED::ZERO"
+            feed.contractType !== "PRICE_FEED::ZERO",
         ),
       }))
       .filter((asset) => asset.candidates.length > 0);
 
     const randomToken = assets[Math.floor(Math.random() * assets.length)];
     console.log(
-      `Picked random token: ${randomToken.address} [${sdk.tokensMeta.symbol(randomToken.address)}]`
+      `Picked random token: ${randomToken.address} [${sdk.tokensMeta.symbol(randomToken.address)}]`,
     );
 
     const newFeed =
@@ -178,7 +179,7 @@ describe("Emergency oracle actions", () => {
       ];
 
     console.log(
-      `Picked random price feed: ${newFeed.address} [${newFeed.contractType.replace("PRICE_FEED::", "")}]`
+      `Picked random price feed: ${newFeed.address} [${newFeed.contractType.replace("PRICE_FEED::", "")}]`,
     );
 
     const updateTx = await getPriceUpdateTx({
