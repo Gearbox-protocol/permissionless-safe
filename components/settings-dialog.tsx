@@ -81,7 +81,7 @@ export function SettingsDialog() {
           <DialogTitle className="text-xl">Settings</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <div className="space-y-1">
             <h4 className="font-medium text-foreground">Use custom RPC</h4>
             <p className="text-sm text-muted-foreground">

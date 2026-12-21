@@ -141,6 +141,23 @@ export const getChainTransport = (chain: Chain): Transport => {
   // User-defined RPC (set via header settings) takes precedence and becomes the default.
   const customRpcUrl = getCustomRpcUrl(chain.id);
 
+  if (chain.id === mainnet.id) {
+    if (customRpcUrl) {
+      return new ArchiveTransport({
+        primaryRpcUrl: customRpcUrl,
+        archiveRpcUrl: "https://api.gear-dev.dev/rpc/1",
+        blockThreshold: 49,
+        enableLogging: true,
+      }).getTransport();
+    }
+
+    return http(drpcUrl("ethereum") || process.env.NEXT_PUBLIC_RPC_URL, {
+      retryCount: 3,
+      retryDelay: 1000,
+      timeout: 10000,
+    });
+  }
+
   if (chain.id === monad.id) {
     const primaryTransport = chunkedLogsTransport({
       transport: http(customRpcUrl ?? monad.rpcUrls.default.http[0], {
@@ -178,25 +195,9 @@ export const getChainTransport = (chain: Chain): Transport => {
     }).getTransport();
   }
 
-  if (customRpcUrl) {
-    return http(customRpcUrl, {
-      retryCount: 3,
-      retryDelay: 1000,
-      timeout: 10000,
-    });
-  }
-
-  if (chain.id === mainnet.id) {
-    return http(drpcUrl("ethereum") || process.env.NEXT_PUBLIC_RPC_URL, {
-      retryCount: 3,
-      retryDelay: 1000,
-      timeout: 10000,
-    });
-  }
-
   if (chain.id === bsc.id) {
     return new ArchiveTransport({
-      primaryRpcUrl: drpcUrl("bsc"),
+      primaryRpcUrl: customRpcUrl ?? drpcUrl("bsc"),
       archiveRpcUrl: "https://bsc.rpc.hypersync.xyz",
       blockThreshold: 50,
       enableLogging: true,
@@ -205,7 +206,7 @@ export const getChainTransport = (chain: Chain): Transport => {
 
   if (chain.id === hemi.id) {
     return new ArchiveTransport({
-      primaryRpcUrl: drpcUrl("hemi"),
+      primaryRpcUrl: customRpcUrl ?? drpcUrl("hemi"),
       archiveRpcUrl: "https://explorer.hemi.xyz/api/eth-rpc",
       blockThreshold: 50,
       enableLogging: true,
@@ -214,7 +215,7 @@ export const getChainTransport = (chain: Chain): Transport => {
 
   if (chain.id === berachain.id) {
     return new ArchiveTransport({
-      primaryRpcUrl: drpcUrl("berachain"), // "https://rpc.berachain-apis.com",
+      primaryRpcUrl: customRpcUrl ?? drpcUrl("berachain"), // "https://rpc.berachain-apis.com",
       archiveRpcUrl: getHyperRpcUrl(chain.id),
       blockThreshold: 999,
       enableLogging: true,
@@ -223,7 +224,7 @@ export const getChainTransport = (chain: Chain): Transport => {
 
   if (chain.id === plasma.id) {
     return new ArchiveTransport({
-      primaryRpcUrl: drpcUrl("plasma"),
+      primaryRpcUrl: customRpcUrl ?? drpcUrl("plasma"),
       archiveRpcUrl:
         "https://plasma.gateway.tenderly.co/75ewmNAMLVnWRFd6qJ54PG",
       blockThreshold: 999,
@@ -233,7 +234,7 @@ export const getChainTransport = (chain: Chain): Transport => {
 
   if (chain.id === optimism.id) {
     return new ArchiveTransport({
-      primaryRpcUrl: drpcUrl("optimism"),
+      primaryRpcUrl: customRpcUrl ?? drpcUrl("optimism"),
       archiveRpcUrl: "https://explorer.optimism.io/api/eth-rpc",
       blockThreshold: 999,
       enableLogging: true,
@@ -242,7 +243,7 @@ export const getChainTransport = (chain: Chain): Transport => {
 
   if (chain.id === arbitrum.id) {
     return new ArchiveTransport({
-      primaryRpcUrl: drpcUrl("arbitrum"),
+      primaryRpcUrl: customRpcUrl ?? drpcUrl("arbitrum"),
       archiveRpcUrl: "https://arbitrum.blockscout.com/api/eth-rpc",
       blockThreshold: 999,
       enableLogging: true,
@@ -251,7 +252,7 @@ export const getChainTransport = (chain: Chain): Transport => {
 
   if (chain.id === megaETH.id) {
     return new ArchiveTransport({
-      primaryRpcUrl: drpcUrl("megaeth"),
+      primaryRpcUrl: customRpcUrl ?? drpcUrl("megaeth"),
       archiveRpcUrl: "https://megaeth.blockscout.com/api/eth-rpc",
       blockThreshold: 999,
       enableLogging: true,
@@ -264,7 +265,7 @@ export const getChainTransport = (chain: Chain): Transport => {
   // }
 
   // Prefer chain-specific default RPC if available to avoid cross-network leakage
-  return http(chain.rpcUrls.default.http[0], {
+  return http(customRpcUrl ?? chain.rpcUrls.default.http[0], {
     retryCount: 3,
     retryDelay: 1000,
     timeout: 10000,
