@@ -13,6 +13,11 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { Address, encodeAbiParameters, Hex, keccak256 } from "viem";
 import { usePublicClient } from "wagmi";
 
+const FINAL_TX_STATUSES = new Set([
+  TimelockTxStatus.Executed,
+  TimelockTxStatus.Canceled,
+]);
+
 export function useGovernanceTransactions({
   cid,
   chainId,
@@ -84,8 +89,8 @@ export function useGovernanceTransactions({
               batch[1].contractInputsValues.signature as string,
               batch[1].contractInputsValues.data as Hex,
               BigInt(Number(batch[1].contractInputsValues.eta)),
-            ]
-          )
+            ],
+          ),
         );
 
         return await getTxStatus({
@@ -100,6 +105,12 @@ export function useGovernanceTransactions({
       enabled:
         !!queueBatches && !!safeAddress && !!publicClient && !!timelockAddress,
       retry: 3,
+      retryDelay: 30000,
+      refetchOnWindowFocus: false,
+      staleTime: (query: { state: { data?: { status: TimelockTxStatus } } }) =>
+        query.state.data && FINAL_TX_STATUSES.has(query.state.data.status)
+          ? Infinity
+          : 0,
     })),
   });
 
@@ -121,7 +132,7 @@ export function useGovernanceTransactions({
         return;
 
       const allBatchesQueued = statuses.every(
-        ({ data }) => data?.status !== TimelockTxStatus.NotFound
+        ({ data }) => data?.status !== TimelockTxStatus.NotFound,
       );
 
       const startIndex = statuses.findIndex(
@@ -129,7 +140,7 @@ export function useGovernanceTransactions({
           data?.status ===
           (allBatchesQueued
             ? TimelockTxStatus.Ready
-            : TimelockTxStatus.NotFound)
+            : TimelockTxStatus.NotFound),
       );
 
       return await Promise.all(
@@ -143,8 +154,8 @@ export function useGovernanceTransactions({
               startIndex === -1
                 ? Number(nonce) + index
                 : Number(nonce) + index - startIndex,
-          })
-        )
+          }),
+        ),
       );
     },
     enabled:
@@ -183,8 +194,8 @@ export function useGovernanceTransactions({
               abi: safeAbi,
               functionName: "approvedHashes",
               args: [signer, tx.hash as Hex],
-            })
-          )
+            }),
+          ),
         );
         readyTxs.push({
           ...tx,

@@ -46,7 +46,7 @@ export function useExecutedTxs({
     isLoading,
     error,
   } = useQuery({
-    queryKey: ["executed-txs", effectiveCreatedAtBlock],
+    queryKey: ["executed-txs", chainId, safeAddress, effectiveCreatedAtBlock],
     queryFn: async () => {
       if (!safeAddress || !publicClient) return;
 
@@ -63,6 +63,7 @@ export function useExecutedTxs({
     },
     enabled: !!publicClient && !!safeAddress,
     retry: 3,
+    refetchOnWindowFocus: false,
   });
 
   return {
