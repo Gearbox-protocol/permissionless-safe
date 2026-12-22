@@ -63,6 +63,8 @@ jobs:
           NEXT_PUBLIC_DRPC_API_KEY: ${{ secrets.NEXT_PUBLIC_DRPC_API_KEY }}
           NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID }}
           NEXT_PUBLIC_PINATA_GATEWAY_URL: ${{ secrets.NEXT_PUBLIC_PINATA_GATEWAY_URL }}
+          # Set only on the staging environment; empty means no shadowing
+          NEXT_PUBLIC_SHADOW_RPC_URL: ${{ vars.NEXT_PUBLIC_SHADOW_RPC_URL }}
         run: pnpm build
 
       - name: Upload site artifact

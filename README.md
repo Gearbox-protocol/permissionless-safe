@@ -30,6 +30,7 @@ Ensure the following environment variables are properly configured:
 - `NEXT_PUBLIC_DRPC_API_KEY` – DRPC RPC access key
 - `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` – WalletConnect Project ID
   - You can get this from [WalletConnect Cloud](https://cloud.walletconnect.com/)
+- `NEXT_PUBLIC_SHADOW_RPC_URL` – Optional. rpc-proxy project URL, e.g. `https://rpc.gear-dev.dev/permissionless-safe`. When set, every RPC request on the networks the proxy serves is also copied to it, and requests its rules deny are logged to the browser console
 
 ---
 

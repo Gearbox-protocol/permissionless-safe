@@ -21,6 +21,7 @@ import {
   worldchain,
 } from "wagmi/chains";
 import { getCustomRpcUrl } from "./custom-rpc";
+import { shadowFetchFn } from "./shadow-rpc";
 // import { safe, walletConnect } from "wagmi/connectors";
 
 const monad = defineChain({
@@ -137,6 +138,18 @@ const getHyperRpcUrl = (chainId: number) => {
   return `https://${chainId}.rpc.hypersync.xyz`;
 };
 
+/**
+ * The http transport ArchiveTransport builds from `primaryRpcUrl`, with every
+ * request also copied to the rpc-proxy when shadowing is on
+ */
+const shadowedPrimaryTransport = (chain: Chain, url: string): Transport =>
+  http(url, {
+    retryCount: 3,
+    retryDelay: 150,
+    timeout: 10000,
+    fetchFn: shadowFetchFn(chain.id),
+  });
+
 export const getChainTransport = (chain: Chain): Transport => {
   // User-defined RPC (set via header settings) takes precedence and becomes the default.
   const customRpcUrl = getCustomRpcUrl(chain.id);
@@ -144,7 +157,7 @@ export const getChainTransport = (chain: Chain): Transport => {
   if (chain.id === mainnet.id) {
     if (customRpcUrl) {
       return new ArchiveTransport({
-        primaryRpcUrl: customRpcUrl,
+        primaryTransport: shadowedPrimaryTransport(chain, customRpcUrl),
         archiveRpcUrl: "https://api.gear-dev.dev/rpc/1",
         blockThreshold: 49,
         enableLogging: true,
@@ -155,6 +168,7 @@ export const getChainTransport = (chain: Chain): Transport => {
       retryCount: 3,
       retryDelay: 1000,
       timeout: 10000,
+      fetchFn: shadowFetchFn(chain.id),
     });
   }
 
@@ -162,6 +176,7 @@ export const getChainTransport = (chain: Chain): Transport => {
     const primaryTransport = chunkedLogsTransport({
       transport: http(customRpcUrl ?? monad.rpcUrls.default.http[0], {
         batch: true,
+        fetchFn: shadowFetchFn(chain.id),
       }),
       chunkSize: 100,
       enableLogging: true,
@@ -188,7 +203,10 @@ export const getChainTransport = (chain: Chain): Transport => {
 
   if (chain.id === etherlink.id) {
     return new ArchiveTransport({
-      primaryRpcUrl: customRpcUrl ?? "https://node.mainnet.etherlink.com",
+      primaryTransport: shadowedPrimaryTransport(
+        chain,
+        customRpcUrl ?? "https://node.mainnet.etherlink.com",
+      ),
       archiveRpcUrl: "https://api.gear-dev.dev/rpc/42793",
       blockThreshold: 499,
       enableLogging: true,
@@ -224,7 +242,10 @@ export const getChainTransport = (chain: Chain): Transport => {
 
   if (chain.id === plasma.id) {
     return new ArchiveTransport({
-      primaryRpcUrl: customRpcUrl ?? drpcUrl("plasma"),
+      primaryTransport: shadowedPrimaryTransport(
+        chain,
+        customRpcUrl ?? drpcUrl("plasma"),
+      ),
       archiveRpcUrl:
         "https://plasma.gateway.tenderly.co/75ewmNAMLVnWRFd6qJ54PG",
       blockThreshold: 999,

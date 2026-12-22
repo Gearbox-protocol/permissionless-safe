@@ -1,3 +1,4 @@
+import { shadowFetchFn } from "@/config/shadow-rpc";
 import { SDK_GAS_LIMIT_BY_CHAIN } from "@/config/wagmi";
 import { getNetworkType, OnchainSDK } from "@gearbox-protocol/sdk/onchain";
 import { useQuery } from "@tanstack/react-query";
@@ -30,7 +31,11 @@ export function useSDK({
 
       const sdk = new OnchainSDK(
         getNetworkType(chainId!),
-        { rpcURLs: [publicClient.transport.url!] },
+        {
+          rpcURLs: [publicClient.transport.url!],
+          // the SDK builds its own transport, which wagmi's fetchFn does not reach
+          httpTransportOptions: { fetchFn: shadowFetchFn(chainId!) },
+        },
         { gasLimit: SDK_GAS_LIMIT_BY_CHAIN[chainId!] },
       );
 
