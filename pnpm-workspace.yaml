@@ -20,7 +20,10 @@ overrides:
   "ws@>=8.0.0 <8.23.0": 8.23.0
   # 1.53.0+ imports its optional @x402/* peers unconditionally, which breaks the next build.
   "@base-org/account>@coinbase/cdp-sdk": 1.52.0
-  "@coinbase/cdp-sdk>axios": 1.20.0
+  "@coinbase/cdp-sdk>axios": 1.21.1
+  # @walletconnect/{core,universal-provider} 2.21.x pin es-toolkit 1.33.0, but bundle their own
+  # copy (without the vulnerable `template`) and never import the package.
+  "es-toolkit@<1.53.1": 1.53.2
 
 # Edit by hand: `pnpm audit --ignore` writes here as a side effect.
 auditConfig:
