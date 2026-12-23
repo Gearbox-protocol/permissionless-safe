@@ -1,6 +1,13 @@
+import {
+  TableCellAsset,
+  TableCellUpdatable,
+  TableEditable,
+} from "@/components/ui-kit-compat";
 import { chains } from "@/config/wagmi";
 import { useGetCollateralStatuses } from "@/hooks";
 import { safeSymbol } from "@/utils/format";
+import { CreditSuite } from "@gearbox-protocol/sdk/onchain";
+import { shortenHash } from "@gearbox-protocol/sdk/permissionless";
 import {
   Button,
   Card,
@@ -15,9 +22,6 @@ import {
   TableHeader,
   TableRow,
 } from "@gearbox-protocol/ui-kit";
-import { TableCellAsset, TableCellUpdatable, TableEditable } from "@/components/ui-kit-compat";
-import { CreditSuite } from "@gearbox-protocol/sdk/onchain";
-import { shortenHash } from "@gearbox-protocol/sdk/permissionless";
 import { CirclePause } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
@@ -37,6 +41,7 @@ export function CreditManagerDetails({
 }: CreditManagerDetailsProps) {
   const chain = chains.find(({ id }) => id === chainId);
 
+  const underlying = market.pool.underlying.toLowerCase();
   const {
     data: collateralTokens,
     isLoading,
@@ -48,10 +53,10 @@ export function CreditManagerDetails({
 
   const debtLimit = useMemo(() => {
     const underlyingDecimals = sdk.tokensMeta.decimals(
-      market.pool.pool.underlying
+      market.pool.pool.underlying,
     );
     const limit = market.pool.pool.creditManagerDebtParams.get(
-      creditSuite.creditManager.address
+      creditSuite.creditManager.address,
     )?.limit;
 
     return limit !== undefined
@@ -92,21 +97,30 @@ export function CreditManagerDetails({
                   <TableRow key={collateralToken.address}>
                     <TableCellAsset
                       assetAddress={collateralToken.address}
-                      symbol={safeSymbol(sdk.tokensMeta, collateralToken.address)}
+                      symbol={safeSymbol(
+                        sdk.tokensMeta,
+                        collateralToken.address,
+                      )}
                       comment={
-                        collateralToken.address ===
-                        market.pool.underlying.toLowerCase()
+                        collateralToken.address.toLowerCase() === underlying
                           ? "underlying"
                           : undefined
                       }
                       explorerUrl={chain?.blockExplorers.default.url}
                     />
-
                     <TableCellUpdatable
-                      className={`text-right ${collateralToken.forbidden ? "pr-8" : ""}`}
+                      className={`text-right ${
+                        collateralToken.forbidden ||
+                        collateralToken.address.toLowerCase() === underlying
+                          ? "pr-8"
+                          : ""
+                      }`}
                       disabled={collateralToken.forbidden}
                       newValue={collateralToken.forbidden ? "Yes" : "No"}
-                      isEditable={!collateralToken.forbidden}
+                      isEditable={
+                        !collateralToken.forbidden &&
+                        collateralToken.address.toLowerCase() !== underlying
+                      }
                       customButton={
                         <Link
                           key={`${chainId}-${marketConfigurator}-forbidToken`}
